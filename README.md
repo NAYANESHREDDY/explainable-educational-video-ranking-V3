@@ -1,197 +1,102 @@
 # Explainable Educational Video Ranking Using Hybrid Semantic Intelligence and LLM-Assisted Engagement Analysis
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Tests Passing](https://img.shields.io/badge/pytest-18%20passed-brightgreen.svg)](tests/)
+[![Version](https://img.shields.io/badge/version-3.0.0-blue.svg)](configs/config.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An audited, reproducible, and explainable ranking framework for educational video search. The system adaptively integrates query-aware audience engagement evidence (via sentiment and semantic comment filtering) with intrinsic educational quality signals (structural depth, lexical diversity, semantic alignment, and LLM pedagogical teaching evaluation), validated against the **LAK 2026 expert-annotated benchmark**.
+An audited, reproducible, and explainable ranking framework for educational video search (prepared for *Multimedia Tools and Applications* journal revision). The system adaptively combines query-aware audience engagement evidence (`FES`) with intrinsic pedagogical quality signals (`IQS`), validated across an internal 5-domain YouTube cohort and the external **LAK 2026 expert-annotated benchmark** (Phases 9–20).
 
 ---
 
-## 1. Research Overview
-
-Educational video platforms frequently prioritize raw popularity metrics (views, total likes), which correlates poorly with instructional quality and often promotes clickbait or introductory-level summaries over rigorous pedagogical content.
-
-This project investigates three primary research questions:
-1. **RQ1 (Complementary Fusion):** Does combining audience engagement signals (FES) with intrinsic pedagogical quality signals (IQS) improve relevance ranking over popularity baselines?
-2. **RQ2 (Adaptive Weighting):** Does an evidence-driven adaptive weighting scheme ($\alpha_i = \min(1.0, \ln(1 + C_i^{\text{rel}}) / k)$) outperform fixed linear weighting when comment volume varies widely?
-3. **RQ3 (Benchmark Competitiveness):** How does the proposed Hybrid framework perform relative to established information retrieval baselines (BM25, E5, DPR, RankNet) under independent expert-annotated ground truth?
-
----
-
-## 2. System Architecture
+## 1. Unified Architecture & Corrected Adaptive Fusion
 
 ```text
-                               ┌────────────────────────────────┐
-                               │  YouTube Search / LAK Query    │
-                               └──────────────┬─────────────────┘
-                                              │
-                     ┌────────────────────────┴────────────────────────┐
-                     ▼                                                 ▼
-     ┌───────────────────────────────┐                 ┌───────────────────────────────┐
-     │   Audience Engagement (FES)   │                 │    Intrinsic Quality (IQS)    │
-     │  - E5 Query-Comment Filtering │                 │  - Title/Desc Semantic Align  │
-     │  - CardiffNLP RoBERTa Sent.   │                 │  - Duration Depth Proxy       │
-     │  - Emotional Var. Consistency │                 │  - Type-Token Ratio (TTR)     │
-     │  - Normalized Like/Comm Count │                 │  - Gemini 3.5 Teaching Score  │
-     └───────────────┬───────────────┘                 └───────────────┬───────────────┘
-                     │                                                 │
-                     │         ┌──────────────────────────────┐        │
-                     └────────►│   Adaptive Hybrid Fusion     │◄───────┘
-                               │  ES_i = ln(1 + C_rel_i)      │
-                               │  alpha_i = min(1.0, ES_i / 5)│
-                               │  Score = alpha*FES + (1-a)*IQS│
-                               └──────────────┬───────────────┘
-                                              ▼
-                               ┌──────────────────────────────┐
-                               │     Ranked Video Results     │
-                               │   + Evidence Grounded Audit  │
-                               └──────────────────────────────┘
+                       ┌────────────────────────────────────┐
+                       │   YouTube Search / LAK 2026 Query  │
+                       └──────────────────┬─────────────────┘
+                                          │
+                 ┌────────────────────────┴────────────────────────┐
+                 ▼                                                 ▼
+ ┌───────────────────────────────┐                 ┌───────────────────────────────┐
+ │   Audience Engagement (FES)   │                 │    Intrinsic Quality (IQS)    │
+ │  - E5 Query-Comment Filtering │                 │  - Title/Desc Semantic Align  │
+ │  - CardiffNLP RoBERTa Sent.   │                 │  - Duration Depth Proxy       │
+ │  - Emotional Var. Consistency │                 │  - Type-Token Ratio (TTR)     │
+ │  - Normalized Like/Comm Count │                 │  - Gemini 3.5 Teaching Score  │
+ └───────────────┬───────────────┘                 └───────────────┬───────────────┘
+                 │                                                 │
+                 │       ┌──────────────────────────────────┐      │
+                 └──────►│      Adaptive Hybrid Fusion      │◄─────┘
+                         │  ES_i = ln(1 + C_rel_i)          │
+                         │  alpha_i = ES_i / (ES_i + k)     │  (k = 5.0)
+                         │  Hybrid_i = alpha*FES + (1-a)*IQS│
+                         └────────────────┬─────────────────┘
+                                          ▼
+                         ┌──────────────────────────────────┐
+                         │  Ranked Educational Videos +     │
+                         │  Evidence Grounding & Audit      │
+                         └──────────────────────────────────┘
 ```
 
+> **Note on `v3.0.0` Alpha Fix:** In the consolidated audit (`docs/BUG_FIX_LOG.md`, Issue 5), `src/hybrid_ranking.py`, `configs/config.yaml`, and `tests/test_components.py` were aligned to $\alpha_i = \frac{\text{ES}_i}{\text{ES}_i + k}$ ($k = 5.0$), verified to machine precision ($\le 8.33 \times 10^{-17}$) against both the authoritative notebooks and all empirical Phase 9F (`n=99`, `n=98`) and Phase 13 (`n=888`) CSV outputs.
+
 ---
 
-## 3. Repository Structure
+## 2. Repository Structure & Git History Preservation
 
+### Branches & Historical Tags
+- `main` (**v3.0.0**): Unified repository built on `GH_NEW`, upgraded with Dec 4 authoritative Phase 09–20 outputs, fixed adaptive alpha, expanded validation suite, manuscript documents, and full provenance docs.
+- `archive/v2-oct07-audited` (`tag: v2.0-oct07-audited`): Full preserved Git commit history (`d1c3eb1 -> df1d726`) of `Semantic-Emotional-Hybrid-Video-Ranking-System-New` (Oct 7 `98`-video snapshot).
+- `legacy/v1-single-domain` (`tag: v1.0-initial-prototype`): Full preserved Git commit history (`5f5aa5e -> 0e65d89`) of `Semantic-Emotional-Hybrid-Video-Ranking-System` (Phases 1–8 single-domain prototype).
+
+### Directory Layout (`main`)
 ```text
-Educational_Video_Ranking_Audited/
-├── .env.example               # Template for YouTube & Gemini API credentials
-├── README.md                  # Project guide and execution documentation
-├── requirements.txt           # Verified Python package dependencies
-├── PROJECT_FILE_INVENTORY.md  # Detailed catalog of all 400 project files
-├── PROJECT_FILE_MANIFEST.csv  # Machine-readable inventory of all project files
-├── NOTEBOOK_VERSION_MAP.md    # Complete lineage and version roles of all notebooks
-├── DEPENDENCY_MAP.md          # Input/output dataflow and producer-consumer graph
-├── REPRODUCIBILITY_REPORT.md  # Detailed benchmark metrics, tables, and validation
-├── BUG_FIX_LOG.md             # Technical audit log and remediation details
-├── CHANGELOG.md               # Version history and modification tracking
-├── configs/
-│   ├── .env.example           # Secure credentials template
-│   └── config.yaml            # Model parameters, weights, and experimental seeds
+├── configs/                 # config.yaml (v3.0.0) and .env.example template
 ├── data/
-│   ├── raw/                   # Phase 9A raw YouTube metadata and comments (5 domains)
-│   ├── processed/             # Phase 9B-9G processed features, sentiment, FES, IQS, cohort freeze
-│   └── benchmark/             # LAK 2026 expert benchmark database & accessible cohort (888 pairs)
-├── notebooks/
-│   ├── NLP_REVISION_v17_LAK_HYBRID_COMPLETE.ipynb   # PRIMARY AUTHORITATIVE NOTEBOOK (Phase 9–13)
-│   └── NLP_REVISION_v16_FINAL_COMPLETE.ipynb        # Supporting record for internal cohort
+│   ├── cohorts/
+│   │   ├── dec04_99/        # Dec 4 authoritative 99-video cohort (Phases 9A-9G)
+│   │   └── oct07_98_manuscript_baseline/  # Strictly separated Oct 7 98-video raw manifest
+│   └── benchmark/           # LAK 2026 accessible evaluation (888 pairs / 54 topics / 841 videos)
+├── docs/                    # Reproducibility matrix, provenance, bugfix log, migration report
+├── experiments/             # Independent Python verification scripts (Phases 9-20)
+├── manuscript/              # Latest manuscripts, prior drafts, decision & response letters
+├── models/                  # Lightweight RankNet checkpoints, tokenizers, SHA-256 recovery manifest
+├── notebooks/               # Clean secret-free notebooks (v17 Full 237-cell, v17 86-cell, v16, v1)
 ├── results/
-│   ├── internal_cohort/       # Phase 9H ablation, sensitivity, Phase 12 runtime, cost, scalability
-│   └── lak_benchmark/         # Phase 10-11 baselines, Phase 13 full hybrid evaluation & Wilcoxon tests
-├── src/                       # Audited modular Python package
-│   ├── __init__.py            # Library exports
-│   ├── config.py              # Configuration dataclass and defaults
-│   ├── preprocessing.py       # Text cleaning and TTR lexical diversity
-│   ├── fes.py                 # Feature-based Engagement Score computation
-│   ├── iqs.py                 # Intrinsic Quality Score computation
-│   ├── hybrid_ranking.py      # Adaptive logarithmic alpha and score fusion
-│   ├── evaluation.py          # Per-topic ranking metrics (NDCG, MAP, MRR, P@K, R@K)
-│   └── significance.py        # Paired Wilcoxon signed-rank tests & bootstrap CIs
-├── tests/                     # Automated pytest validation suite (18 tests passing)
-│   ├── test_components.py     # Scoring formulas and weighting tests
-│   ├── test_evaluation.py     # Ranking metrics tests against ground truth
-│   ├── test_cohort_and_data_integrity.py  # 98-internal and 888-LAK cohort validation
-│   └── test_significance.py   # Statistical test validity tests
-└── archive/                   # Original untouched notebooks and raw zip extracts
+│   ├── CONSOLIDATED_FILE_INVENTORY.csv
+│   └── dec04_authoritative/ # Phases 09-20 outputs (Phase 18 explicitly labelled RECONSTRUCTED)
+├── src/                     # Core Python modules (config, preprocessing, fes, iqs, hybrid_ranking, evaluation, significance)
+└── tests/                   # Automated pytest validation & integrity suite
 ```
 
 ---
 
-## 4. Setup & Installation
+## 3. Cohort Separation & Key Provenance Rules
 
-### A. Environment Setup
-```bash
-# Clone or navigate to the repository
-cd Educational_Video_Ranking_Audited
-
-# Create and activate a clean virtual environment
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install verified dependencies
-pip install -r requirements.txt
-```
-
-### B. Configure API Credentials
-Copy `.env.example` to `.env` and insert your credentials if you intend to re-crawl live YouTube data or run fresh Gemini LLM evaluations:
-```bash
-cp .env.example .env
-```
-Edit `.env`:
-```ini
-YOUTUBE_API_KEY="your_api_key_here"
-GEMINI_API_KEY="your_api_key_here"
-```
+1. **Dec 4 (`99` videos) vs. Oct 7 (`98` videos):** Experimental outputs from the two cohorts are **never mixed**. Authoritative Phase 09–20 outputs on `main` correspond to the Dec 4 run (`Biology: 20, Data Science: 20, Mathematics: 20, Physics: 19, Programming: 20`) plus `888` accessible LAK pairs (`54` topics, `841` unique videos). The earlier Oct 7 `98`-video manifest (`Data Science: 19, Physics: 19`) is preserved separately in `data/cohorts/oct07_98_manuscript_baseline/` and on `archive/v2-oct07-audited`.
+2. **Phase 18 `RECONSTRUCTED` Status:** `results/dec04_authoritative/phase_18/` contains statistics reconstructed from recorded Version 18 runtime results and is explicitly labelled `RECONSTRUCTED` (`0/8` significant after Holm-Bonferroni).
+3. **Excluded Large Files & Secrets:**
+   - **API Keys:** Legacy notebooks containing hardcoded credentials are excluded; all tracked files and commit history are verified free of secrets.
+   - **Large Weights (~1.81 GB):** `e5_model.pt`, `qenc.pt`, `cenc.pt`, and `sentiment_model/model.safetensors` are excluded from Git; exact SHA-256 checksums and HuggingFace recovery instructions live in [`models/README.md`](models/README.md).
+   - **Database & Runtime Dumps:** `db.sqlite3` (~356.5 MB) and runtime `.pkl` state dumps are excluded (see [`data/benchmark/README.md`](data/benchmark/README.md)).
 
 ---
 
-## 5. Running the Pipeline
+## 4. Verification & Reproducibility Commands
 
-### A. Automated Test Suite
-To verify that all scoring formulas, ranking metrics, and cohort definitions are functional:
 ```bash
+# 1. Run full unit & integration test suite
 pytest tests/ -v
+
+# 2. Verify Phases 9-20 mathematical formulas, Holm corrections, & output separation
+python experiments/verify_adaptive_alpha.py
+python experiments/verify_sensitivity_and_iqs.py
+python experiments/verify_holm_corrections.py
+python experiments/verify_master_outputs.py
 ```
-*Expected Result:* 18 passed tests.
 
-### B. Authoritative Notebook Execution
-The primary experimental record is **`notebooks/NLP_REVISION_v17_LAK_HYBRID_COMPLETE.ipynb`**:
-* **In Google Colab:** Open the notebook directly in Colab. Ensure hardware accelerator is set to GPU (T4 recommended). Cell 1 installs dependencies and auto-mounts Drive if available.
-* **Locally / JupyterLab:**
-  ```bash
-  jupyter lab notebooks/NLP_REVISION_v17_LAK_HYBRID_COMPLETE.ipynb
-  ```
-* **Execution Sequence:**
-  - `Phase 9A–9F`: Multi-domain feature extraction and cohort freeze (98 videos).
-  - `Phase 9H–9K`: Internal cohort ablation and sensitivity analysis.
-  - `Phase 12`: Runtime scalability, Gemini token costs, and grounding audit.
-  - `Phase 13A–13F`: Full Hybrid reconstruction on LAK benchmark, ranking evaluation (888 pairs), baseline comparison (BM25, E5, DPR, RankNet), and paired Wilcoxon statistical significance testing.
-
----
-
-## 6. Verified Experimental Findings
-
-| Experiment Stage | Key Metric / Result | Statistical Finding / Interpretation |
-|:---|:---|:---|
-| **Ablation (LAK Benchmark)** | Full Hybrid: **NDCG@10 = 0.6031** | Dropping semantic relevance causes largest drop ($\Delta = -0.0856$). Adaptive weighting beats fixed 50/50 fusion ($0.6031$ vs $0.5907$). |
-| **Hybrid vs DPR** | NDCG@10: $0.6031$ vs $0.5874$ | No statistically significant difference ($p = 0.9211$). |
-| **Hybrid vs BM25** | NDCG@10: $0.6031$ vs $0.6109$ | No statistically significant difference ($p = 0.4512$). |
-| **Hybrid vs RankNet** | NDCG@10: $0.6031$ vs $0.6059$ | No significant difference on NDCG ($p = 0.8464$); RankNet significantly better on P@5 ($p = 0.0421$). |
-| **Hybrid vs E5 Dense** | NDCG@10: $0.6031$ vs $0.6583$ | E5 significantly outperforms Hybrid on NDCG@10 ($p = 0.0482$), MAP@10 ($p = 0.0462$), and P@5 ($p = 0.0339$). |
-
-> **Research Integrity Note:** In alignment with scientific rigor, negative findings are openly reported. The proposed Hybrid system is competitive with established baselines but is not claimed to be universally superior.
-
----
-
-## 7. Known Limitations
-1. **Proxy-based Intrinsic Quality:** Video duration serves as a structural proxy for topic coverage depth, not a guarantee of pedagogical clarity.
-2. **Binary Expert Relevance:** LAK 2026 expert annotations provide binary Accepted/Rejected judgments rather than continuous graded rankings.
-3. **Automated Explanation Audit:** The explanation audit measures factual grounding and dominant-factor consistency, not subjective human learner comprehension.
-
----
-
----
-
-## Data & Code Availability
-
-This study uses the publicly available LAK 2026 educational-resource ranking benchmark associated with *“Embedding-Based Rankings of Educational Resources based on Learning Outcome Alignment: Benchmarking, Expert Validation, and Learner Performance”* (DOI: [10.1145/3785022.3785073](https://doi.org/10.1145/3785022.3785073)). The benchmark is available at [https://2ly.link/27QHn](https://2ly.link/27QHn). The present study uses an accessible reconstruction of the benchmark comprising **888 topic–video pairs across 54 topics**, with binary expert relevance judgments (located in [`data/benchmark/lak2026_benchmark_eval_accessible_888.csv`](data/benchmark/lak2026_benchmark_eval_accessible_888.csv)).
-
-In addition, the study constructs a project-specific educational-video dataset using the YouTube Data API across five domains (`Programming`, `Data Science`, `Mathematics`, `Physics`, and `Biology`). The collected data include available video metadata and comments for educational topics (located in [`data/raw/youtube_5domains/`](data/raw/youtube_5domains/)). These data are processed to derive semantic relevance, sentiment, emotional engagement, and intrinsic quality features used by the proposed ranking framework (located in [`data/processed/`](data/processed/)). The collection reflects the data available at the time of retrieval; YouTube metadata and comments may change or become unavailable over time.
-
-The project repository provides:
-1. **Implementation:** Full modular implementation of the proposed framework in [`src/`](src/).
-2. **Experimental Notebooks:** The primary experimental notebook [`notebooks/NLP_REVISION_v17_LAK_HYBRID_COMPLETE.ipynb`](notebooks/NLP_REVISION_v17_LAK_HYBRID_COMPLETE.ipynb) and supporting internal cohort record [`notebooks/NLP_REVISION_v16_FINAL_COMPLETE.ipynb`](notebooks/NLP_REVISION_v16_FINAL_COMPLETE.ipynb).
-3. **Configuration Templates:** [`.env.example`](.env.example) and [`configs/config.yaml`](configs/config.yaml).
-4. **Processed Data & Experimental Artifacts:** Evaluation results, ablation studies, and statistical significance analyses in [`results/`](results/).
-
-Reproducing live data collection and LLM-assisted teaching-score generation may require valid API credentials and access to the relevant external services. The LAK benchmark and the project-collected YouTube data serve distinct roles in the study: the former provides expert relevance judgments for benchmark evaluation, while the latter supports experiments on the project-specific educational-video cohort.
-
-* **Code Availability:** [https://github.com/NAYANESHREDDY/Semantic-Emotional-Hybrid-Video-Ranking-System-New](https://github.com/NAYANESHREDDY/Semantic-Emotional-Hybrid-Video-Ranking-System-New)
-
-## 8. Provenance & Authorship
-* **Author:** Chennareddy Nayanesh Reddy
-* **Project:** Explainable Educational Video Ranking
-* **Audit & Remediation:** Conducted with Google Antigravity (October 2026).
+### Summary of Authoritative Findings (Phases 16–20, Dec 4 Run)
+- **Phase 16 (32 baseline tests):** `0 / 32` Hybrid vs `{BM25, E5, DPR, RankNet}` comparisons significant after Holm-Bonferroni correction.
+- **Phase 18 (`RECONSTRUCTED`, 8 tests):** `0 / 8` Hybrid vs LambdaMART comparisons significant after Holm correction.
+- **Phase 19 (24 component tests):** `0 / 24` Hybrid vs `{Semantic, IQS-only, FES-only}` comparisons significant after Holm correction (Semantic leads on 8/8 raw means; IQS-only exceeds Hybrid on 6/8; Hybrid exceeds FES-only on 8/8 raw means).
+- **Phase 20 (Paired AUC):** Hybrid significantly outperforms `fes_full` (`p_holm = 0.0203`) and `engagement_strength` (`p_holm = 0.0011`) after Holm correction, but not `semantic_alignment` (`p_holm = 0.0680`), `intrinsic_quality_score` (`p_holm = 0.3707`), or `teaching_score` (`p_holm = 0.0549`).

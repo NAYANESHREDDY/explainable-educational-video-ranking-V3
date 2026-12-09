@@ -3,7 +3,7 @@ Explainable Educational Video Ranking Framework
 Package Initialization
 """
 
-__version__ = "2.0.0"
+__version__ = "3.0.0"
 __author__ = "Chennareddy Nayanesh Reddy"
 __title__ = "Explainable Educational Video Ranking Using Hybrid Semantic Intelligence and LLM-Assisted Engagement Analysis"
 
@@ -13,7 +13,11 @@ from .fes import compute_fes
 from .iqs import compute_iqs
 from .hybrid_ranking import compute_adaptive_alpha, compute_hybrid_score
 from .evaluation import compute_ranking_metrics_for_topic, evaluate_ranking_dataframe
-from .significance import paired_wilcoxon_test, bootstrap_confidence_interval
+from .significance import (
+    paired_wilcoxon_test,
+    bootstrap_confidence_interval,
+    holm_bonferroni_correction,
+)
 
 __all__ = [
     "PipelineConfig",
@@ -27,4 +31,5 @@ __all__ = [
     "evaluate_ranking_dataframe",
     "paired_wilcoxon_test",
     "bootstrap_confidence_interval",
+    "holm_bonferroni_correction",
 ]

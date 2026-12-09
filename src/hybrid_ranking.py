@@ -30,16 +30,18 @@ def compute_adaptive_alpha(
     k: float = 5.0,
 ) -> Union[float, np.ndarray, pd.Series]:
     """
-    Computes adaptive weighting coefficient alpha_i in [0, 1]:
-    alpha_i = min(1.0, ES_i / k) = min(1.0, ln(1 + C_rel_i) / k)
+    Computes adaptive weighting coefficient alpha_i in [0, 1):
+    alpha_i = ES_i / (ES_i + k), where ES_i = ln(1 + C_rel_i).
     
+    Verified against Phase 9F (n=99 & n=98) and Phase 13B LAK (n=888) outputs.
     When comment evidence is low, alpha approaches 0, prioritizing IQS.
-    When comment evidence is rich, alpha approaches 1, allowing audience signals (FES) to contribute.
+    When comment evidence grows, alpha increases smoothly toward 1, allowing
+    audience signals (FES) to contribute while preventing saturation.
     """
     if k <= 0:
         raise ValueError(f"Adaptive scaling hyperparameter k must be > 0, got {k}")
     es = compute_engagement_strength(c_rel)
-    alpha = np.clip(es / k, 0.0, 1.0)
+    alpha = es / (es + k)
     return alpha
 
 

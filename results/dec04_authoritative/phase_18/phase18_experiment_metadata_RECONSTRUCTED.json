@@ -1,0 +1,15 @@
+{
+  "phase": 18,
+  "status": "RECONSTRUCTED",
+  "comparison": "Full Hybrid vs LambdaMART",
+  "topics": 54,
+  "bootstrap_resamples": 5000,
+  "bootstrap_seed": 42,
+  "statistical_test": "Two-sided paired Wilcoxon signed-rank",
+  "multiple_testing_correction": "Holm across 8 metrics",
+  "significant_after_holm": 0,
+  "sha256_csv": "571ed0b4ba742a6e3ea54336e6c0b981832e14feb8fc1078b806f47a70287e50",
+  "expected_cell146_sha256": "571ed0b4ba742a6e3ea54336e6c0b981832e14feb8fc1078b806f47a70287e50",
+  "sha256_match_cell146": true,
+  "provenance_note": "Original Colab /content/revision_phase18_lambdamart_comparison/ files were not included in the supplied backup ZIP, and Cell 218 created revision_phase18_recovered/ as an archival reconstruction from recorded statistics. This CSV was extracted from VERSION_18/experiment_variables.pkl['result_df'] and matches Cell 146 SHA-256 byte-for-byte. Labelled RECONSTRUCTED per project auditing rules because it relies on recorded Phase 11 LambdaMART and Phase 13 Hybrid topic metrics without fresh model retraining."
+}

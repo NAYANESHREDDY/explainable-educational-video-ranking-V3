@@ -3,7 +3,7 @@ Statistical Significance and Bootstrap Confidence Interval Module.
 Implements paired Wilcoxon signed-rank tests and non-parametric bootstrap resampling.
 """
 
-from typing import Dict, Tuple, List, Optional
+from typing import Dict, Tuple, List, Optional, Union
 import numpy as np
 from scipy import stats
 
@@ -90,3 +90,32 @@ def bootstrap_confidence_interval(
     point_mean = float(np.mean(vals))
     
     return (point_mean, lower, upper)
+
+
+def holm_bonferroni_correction(
+    p_values: Union[List[float], np.ndarray],
+    alpha: float = 0.05,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Applies step-down Holm-Bonferroni family-wise error rate correction.
+    Matches statsmodels.stats.multitest.multipletests(..., method='holm').
+    Returns (reject_flags, adjusted_p_values) in original input order.
+    """
+    p = np.asarray(p_values, dtype=float)
+    if p.ndim != 1:
+        raise ValueError("p_values must be a 1D array")
+    if len(p) == 0:
+        return np.array([], dtype=bool), np.array([], dtype=float)
+    if not np.isfinite(p).all() or ((p < 0.0) | (p > 1.0)).any():
+        raise ValueError("All p-values must be finite and within [0, 1]")
+
+    m = len(p)
+    order = np.argsort(p, kind="mergesort")
+    sorted_p = p[order]
+    scaled = sorted_p * np.arange(m, 0, -1, dtype=float)
+    adjusted_sorted = np.minimum(1.0, np.maximum.accumulate(scaled))
+
+    adjusted = np.empty_like(adjusted_sorted)
+    adjusted[order] = adjusted_sorted
+    reject = adjusted <= alpha
+    return reject, adjusted

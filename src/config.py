@@ -31,7 +31,7 @@ class PipelineConfig:
     IQS_WEIGHT_TEACHING: float = 0.3
     
     # Adaptive weighting hyperparameter
-    # alpha = min(1.0, ln(1 + C_rel) / k), default k = 5.0
+    # alpha = ES / (ES + k), where ES = ln(1 + C_rel), default k = 5.0
     ADAPTIVE_K: float = 5.0
     
     # Random seed for statistical bootstrap and RankNet
@@ -39,7 +39,10 @@ class PipelineConfig:
     BOOTSTRAP_ROUNDS: int = 5000
     
     # Expected cohort sizes verified from empirical evidence
-    INTERNAL_FROZEN_COHORT_SIZE: int = 98
+    # Dec 4 authoritative V17/V18 cohort (Phases 9-20) = 99 videos (Data Science: 20, Physics: 19)
+    # Oct 7 earlier baseline cohort (preserved separately in archive/v2-oct07-audited) = 98 videos (Data Science: 19, Physics: 19)
+    INTERNAL_FROZEN_COHORT_SIZE: int = 99
+    OCT07_BASELINE_COHORT_SIZE: int = 98
     LAK_BENCHMARK_TOTAL_PAIRS: int = 914
     LAK_BENCHMARK_ACCESSIBLE_PAIRS: int = 888
     LAK_BENCHMARK_TOPICS: int = 54
@@ -52,11 +55,15 @@ class PipelineConfig:
     # Project paths
     BASE_DIR: Path = field(default_factory=lambda: Path(os.getenv("PROJECT_ROOT", Path(__file__).resolve().parent.parent)))
     DATA_DIR: Path = field(init=False)
+    DEC04_DATA_DIR: Path = field(init=False)
+    OCT07_DATA_DIR: Path = field(init=False)
     RESULTS_DIR: Path = field(init=False)
     
     def __post_init__(self):
         self.DATA_DIR = self.BASE_DIR / "data"
-        self.RESULTS_DIR = self.BASE_DIR / "results"
+        self.DEC04_DATA_DIR = self.DATA_DIR / "cohorts" / "dec04_99"
+        self.OCT07_DATA_DIR = self.DATA_DIR / "cohorts" / "oct07_98_manuscript_baseline"
+        self.RESULTS_DIR = self.BASE_DIR / "results" / "dec04_authoritative"
 
     def to_dict(self) -> Dict[str, Any]:
         return {

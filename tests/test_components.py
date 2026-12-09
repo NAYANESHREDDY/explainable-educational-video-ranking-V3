@@ -33,7 +33,7 @@ def test_compute_ttr():
 
 def test_compute_fes():
     # Equal 0.5 across all 4 factors
-    # FES = 0.4*0.5 + 0.2*(1 - 0.5) + 0.2*0.5 + 0.2*0.5 = 0.2 + 0.1 + 0.1 + 0.1 = 0.5
+    # FES = 0.4*0.5 + 0.2*(1 - 0.5) + 0.2*0.5 + 0.2*0.5 = 0.5
     score = compute_fes(
         emotional_engagement=0.5,
         emotional_variance=0.5,
@@ -43,7 +43,6 @@ def test_compute_fes():
     assert np.isclose(score, 0.5)
     
     # Perfect engagement with 0 variance
-    # FES = 0.4*1.0 + 0.2*1.0 + 0.2*1.0 + 0.2*1.0 = 1.0
     perfect = compute_fes(1.0, 0.0, 1.0, 1.0)
     assert np.isclose(perfect, 1.0)
 
@@ -61,15 +60,22 @@ def test_compute_iqs():
 
 
 def test_adaptive_alpha():
-    # With 0 comments: alpha = min(1.0, ln(1)/5) = 0.0
+    # Verified formula: alpha = ES / (ES + k), where ES = ln(1 + C_rel)
     assert compute_adaptive_alpha(0, k=5.0) == 0.0
     
-    # With large comment count: alpha should cap at 1.0
-    assert compute_adaptive_alpha(10000, k=5.0) == 1.0
+    # Monotonic convergence below 1.0
+    alpha_large = compute_adaptive_alpha(10000, k=5.0)
+    expected_large = np.log1p(10000) / (np.log1p(10000) + 5.0)
+    assert np.isclose(alpha_large, expected_large)
+    assert 0.6 < alpha_large < 1.0
     
-    # Intermediate comment count: C_rel = 100 -> ln(101) / 5 ~ 4.615 / 5 = 0.923
-    alpha_100 = compute_adaptive_alpha(100, k=5.0)
-    assert 0.9 < alpha_100 < 1.0
+    # Intermediate comment count: C_rel = 31 -> ln(32) / (ln(32) + 5) = 0.40938389...
+    alpha_31 = compute_adaptive_alpha(31, k=5.0)
+    assert np.isclose(alpha_31, np.log1p(31) / (np.log1p(31) + 5.0))
+    assert np.isclose(alpha_31, 0.4093838908503587)
+
+    with pytest.raises(ValueError):
+        compute_adaptive_alpha(10, k=0.0)
 
 
 def test_compute_hybrid_score():
@@ -82,5 +88,5 @@ def test_compute_hybrid_score():
     # When alpha is 0.0 (no comments), Hybrid strictly equals IQS
     assert np.isclose(compute_hybrid_score(fes, iqs, 0.0), 0.4)
     
-    # When alpha is 1.0 (high comments), Hybrid strictly equals FES
+    # When alpha is 1.0, Hybrid strictly equals FES
     assert np.isclose(compute_hybrid_score(fes, iqs, 1.0), 0.8)
